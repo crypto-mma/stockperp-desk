@@ -37,6 +37,7 @@ export interface CopyBundle {
   readonly linkCopied: string;
   readonly disclaimer: string;
   readonly footerTag: string;
+  readonly footerLive: string;
   readonly footerGithub: string;
 }
 
@@ -91,6 +92,7 @@ const EN_COPY: CopyBundle = {
   disclaimer:
     'Snapshot 2026-12-18 KST · Public venue docs · Model estimate · Not financial advice',
   footerTag: 'StockPerp Desk · Robinhood Chain 4663 (planned)',
+  footerLive: 'Live App',
   footerGithub: 'GitHub (MIT)',
 };
 
@@ -144,6 +146,7 @@ const KO_COPY: CopyBundle = {
   disclaimer:
     '2026-12-18 KST 스냅샷 · 공개 거래소 문서 기준 · 모델 추정치 · 투자 조언 아님',
   footerTag: 'StockPerp Desk · Robinhood Chain 4663 (예정)',
+  footerLive: '라이브 앱',
   footerGithub: 'GitHub (MIT)',
 };
 

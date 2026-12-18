@@ -2,6 +2,8 @@
 
 Weekend gap liquidation risk calculator, RWA corporate-action proof receipt preview, and dark PNG share card exporter for stock perpetuals targeting Robinhood Chain (Chain ID 4663), Arcus, and Variational.
 
+- Live app: https://crypto-mma.github.io/stockperp-desk/
+- Repository: https://github.com/crypto-mma/stockperp-desk
 - No wallet connection required.
 - Zero external CDN assets (bundled Pretendard Variable + JetBrains Mono + inline SVG icons).
 - Bilingual UI (EN default + 1-click KO with KST sub-labels) and URL query sync.

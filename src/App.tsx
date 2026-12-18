@@ -12,6 +12,7 @@ import { CARD_DIMENSIONS, ShareCard } from './components/ShareCard';
 import { DownloadIcon, LinkIcon } from './components/Icons';
 
 const GITHUB_URL = 'https://github.com/crypto-mma/stockperp-desk';
+const LIVE_URL = 'https://crypto-mma.github.io/stockperp-desk/';
 
 export default function App() {
   const initial = useMemo(() => parseUrlState(window.location.search), []);
@@ -208,14 +209,24 @@ export default function App() {
           <span className="text-[13px] leading-5 font-medium text-on-surface-variant">
             {copy.footerTag}
           </span>
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[13px] leading-5 font-medium text-on-surface-variant hover:text-on-surface transition-colors"
-          >
-            {copy.footerGithub}
-          </a>
+          <div className="flex items-center gap-4">
+            <a
+              href={LIVE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[13px] leading-5 font-medium text-on-surface-variant hover:text-on-surface transition-colors"
+            >
+              {copy.footerLive}
+            </a>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[13px] leading-5 font-medium text-on-surface-variant hover:text-on-surface transition-colors"
+            >
+              {copy.footerGithub}
+            </a>
+          </div>
         </div>
       </footer>
 
