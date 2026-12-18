@@ -1,0 +1,73 @@
+@import "pretendard/dist/web/variable/pretendardvariable.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-600.css";
+@import "tailwindcss";
+
+@theme {
+  --color-surface: #f8f9ff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #eff4ff;
+  --color-surface-container: #e9eefb;
+  --color-surface-container-high: #e3e8f5;
+  --color-on-surface: #161c25;
+  --color-on-surface-variant: #454655;
+  --color-outline: #757687;
+  --color-outline-variant: #c5c5d8;
+
+  --color-primary: #1a2dc9;
+  --color-primary-container: #3a4be0;
+  --color-on-primary: #ffffff;
+
+  --color-caution-ink: #904d00;
+  --color-caution-bg: #ffdcc3;
+  --color-caution-badge-ink: #6e3900;
+
+  --color-high-ink: #ba1a1a;
+  --color-high-bg: #ffdad6;
+  --color-high-badge-ink: #93000a;
+
+  --color-low-ink: #0f6d52;
+  --color-low-bg: #dff5ec;
+  --color-low-badge-ink: #0b523d;
+
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+  }
+}
+
+.hatched-span {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    rgba(117, 118, 135, 0.12) 6px,
+    rgba(117, 118, 135, 0.12) 12px
+  );
+}
+
+.hatched-span-dark {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    rgba(148, 163, 184, 0.14) 6px,
+    rgba(148, 163, 184, 0.14) 12px
+  );
+}
+
+input[type="range"] {
+  accent-color: #3a4be0;
+}
