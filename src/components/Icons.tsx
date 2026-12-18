@@ -17,7 +17,7 @@ export function AlertTriangleIcon({ className = 'w-5 h-5' }: { className?: strin
   );
 }
 
-export function ShieldOutlineIcon({ className = 'w-5 h-5' }: { className?: string }) {
+export function CheckCircleIcon({ className = 'w-5 h-5' }: { className?: string }) {
   return (
     <svg
       className={className}
@@ -29,8 +29,8 @@ export function ShieldOutlineIcon({ className = 'w-5 h-5' }: { className?: strin
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      <circle cx="12" cy="11" r="2" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="9" />
+      <polyline points="8.5 12.5 11 15 15.5 9.5" />
     </svg>
   );
 }

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { MARKETS, TICKERS, VENUES, isVenueSupported } from '../domain/markets';
 import type {
   CalculatorInput,
@@ -19,9 +20,24 @@ interface InputSidebarProps {
 const WINDOWS: readonly WeekendWindow[] = ['regular', 'fomc', 'earnings'];
 const VOLS: readonly VolRegime[] = ['normal', 'high'];
 const DIRECTIONS: readonly Direction[] = ['LONG', 'SHORT'];
+const MIN_CAPITAL = 100;
+const MAX_CAPITAL = 10_000_000;
+
+function formatCapitalValue(val: number): string {
+  return Math.round(val).toLocaleString('en-US');
+}
 
 export function InputSidebar({ input, locale, onChange }: InputSidebarProps) {
   const copy = getCopy(locale);
+  const [capitalText, setCapitalText] = useState(() => formatCapitalValue(input.capital));
+  const [isEditingCapital, setIsEditingCapital] = useState(false);
+
+  useEffect(() => {
+    if (!isEditingCapital) {
+      setCapitalText(formatCapitalValue(input.capital));
+    }
+  }, [input.capital, isEditingCapital]);
+
   const activeMarket = MARKETS[input.ticker];
   const activeVenueSpec = activeMarket.venues[input.venue]!;
   const maxLev = activeVenueSpec.maxLevRegular;
@@ -36,8 +52,8 @@ export function InputSidebar({ input, locale, onChange }: InputSidebarProps) {
         ? MARKETS.QQQ.unavailableNoteKo?.Variational
         : MARKETS.QQQ.unavailableNoteEn?.Variational;
 
-  const proxyNote =
-    locale === 'ko' ? activeMarket.proxyNoteKo : activeMarket.proxyNoteEn;
+  const proxyInputNote =
+    locale === 'ko' ? activeMarket.proxyInputNoteKo : activeMarket.proxyInputNoteEn;
 
   function handleTickerSelect(ticker: Ticker) {
     if (!isVenueSupported(ticker, input.venue)) return;
@@ -97,9 +113,9 @@ export function InputSidebar({ input, locale, onChange }: InputSidebarProps) {
             {venueRestrictionNote}
           </p>
         )}
-        {proxyNote && (
+        {proxyInputNote && (
           <p className="mt-1.5 text-[12px] leading-4 text-outline">
-            {proxyNote}
+            {proxyInputNote}
           </p>
         )}
       </div>
@@ -183,16 +199,31 @@ export function InputSidebar({ input, locale, onChange }: InputSidebarProps) {
           </span>
           <input
             id="capital-input"
-            type="number"
-            min={100}
-            step={100}
-            value={input.capital}
+            type="text"
+            inputMode="numeric"
+            value={capitalText}
+            onFocus={() => setIsEditingCapital(true)}
             onChange={(e) => {
-              const parsed = Number(e.target.value);
-              onChange({
-                ...input,
-                capital: Number.isFinite(parsed) && parsed >= 100 ? parsed : 100,
-              });
+              const cleaned = e.target.value.replace(/[^0-9,]/g, '');
+              setCapitalText(cleaned);
+              const digits = cleaned.replace(/,/g, '');
+              if (digits.length === 0) return;
+              const parsed = Number(digits);
+              if (Number.isFinite(parsed) && parsed >= MIN_CAPITAL && parsed <= MAX_CAPITAL) {
+                onChange({ ...input, capital: Math.round(parsed) });
+              }
+            }}
+            onBlur={() => {
+              setIsEditingCapital(false);
+              const digits = capitalText.replace(/,/g, '');
+              const parsed = digits.length > 0 ? Number(digits) : MIN_CAPITAL;
+              const clamped = Number.isFinite(parsed)
+                ? Math.min(MAX_CAPITAL, Math.max(MIN_CAPITAL, Math.round(parsed)))
+                : MIN_CAPITAL;
+              setCapitalText(formatCapitalValue(clamped));
+              if (clamped !== input.capital) {
+                onChange({ ...input, capital: clamped });
+              }
             }}
             className="w-full pl-8 pr-4 py-3 bg-surface-container-lowest border border-outline-variant rounded-xl text-[22px] leading-[30px] font-semibold tracking-[-0.01em] text-on-surface tabular-nums focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-colors"
           />

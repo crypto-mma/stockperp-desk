@@ -49,15 +49,19 @@ export function cdfStudentT4(t: number): number {
 export function computeGapLiqProbability(
   dLiqEff: number,
   sigmaGap: number,
+  direction: Direction = 'LONG',
 ): { scale: number; tStat: number; pGapLiq: number } {
   const scale = sigmaGap * Math.sqrt(0.5);
   if (dLiqEff <= 0) {
     return { scale, tStat: 0, pGapLiq: 1 };
   }
-  if (dLiqEff >= 1) {
+  if (direction === 'LONG' && dLiqEff >= 1) {
     return { scale, tStat: Number.POSITIVE_INFINITY, pGapLiq: 0 };
   }
-  const tStat = -Math.log(1 - dLiqEff) / scale;
+  const tStat =
+    direction === 'LONG'
+      ? -Math.log(1 - dLiqEff) / scale
+      : Math.log(1 + dLiqEff) / scale;
   const pGapLiq = clamp(1 - cdfStudentT4(tStat), 0, 1);
   return { scale, tStat, pGapLiq };
 }
@@ -112,13 +116,16 @@ export function calculateWeekendRisk(rawInput: CalculatorInput): CalculatorOutpu
   const kEvent = EVENT_MULTIPLIERS[input.window];
   const sigmaGap = computeSigmaGap(sigmaAnn, input.window);
 
-  const { scale, tStat, pGapLiq } = computeGapLiqProbability(dLiqEff, sigmaGap);
+  const { scale, tStat, pGapLiq } = computeGapLiqProbability(dLiqEff, sigmaGap, input.direction);
   const pGapLiqFormatted = formatGapProbability(pGapLiq);
 
   const riskTier = classifyRiskTier(pGapLiq, leverage, venueSpec.maxLevNight);
   const exceedsOvernightCap = leverage > venueSpec.maxLevNight;
 
-  const dTarget = 1 - Math.exp(-T4_QUANTILE_99 * scale) + Math.max(0, fundingD);
+  const dTarget =
+    input.direction === 'LONG'
+      ? 1 - Math.exp(-T4_QUANTILE_99 * scale) + Math.max(0, fundingD)
+      : Math.exp(T4_QUANTILE_99 * scale) - 1 + Math.max(0, fundingD);
   const rawSafeLev = 1 / (dTarget * denom + mm);
   const safeLeverage = Math.max(1.0, Math.min(venueSpec.maxLevNight, floorTenth(rawSafeLev)));
 

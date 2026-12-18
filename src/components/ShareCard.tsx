@@ -27,6 +27,9 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
     const safeLevStr = formatLeverage(result.safeLeverage);
     const reduceStr = formatUsdWhole(result.deltaReduceUsd);
     const addStr = formatUsdWhole(result.deltaAddUsd);
+    const notionalStr = formatUsdWhole(result.notional);
+    const targetNotionalStr = formatUsdWhole(Math.max(0, result.notional - result.deltaReduceUsd));
+
     const volChip =
       locale === 'ko'
         ? result.input.vol === 'high'
@@ -35,16 +38,32 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
         : result.input.vol === 'high'
           ? 'High vol'
           : 'Normal vol';
-    const venueChip = result.input.venue === 'Arcus' ? 'Arcus 4663' : 'Variational';
-
-    const maxBar = Math.max(result.deltaReduceUsd, result.deltaAddUsd, 1);
-    const barAPct = Math.max(12, Math.round((result.deltaReduceUsd / maxBar) * 100));
-    const barBPct = Math.max(12, Math.round((result.deltaAddUsd / maxBar) * 100));
+    const venueChip = result.input.venue;
 
     const headline =
       locale === 'ko'
-        ? `${result.input.ticker} ${copy.dirLabels[result.input.direction]} 주말 갭 청산 위험 (${tierLabel})`
-        : `${result.input.ticker} ${result.input.direction} weekend gap liquidation risk (${tierLabel})`;
+        ? `${result.input.ticker} ${copy.dirLabels[result.input.direction]} 주말 갭 청산 위험`
+        : `${result.input.ticker} ${result.input.direction} weekend gap liquidation risk`;
+
+    const timelineLeftLabel = locale === 'ko' ? '금요일 종가' : 'Fri Close';
+    const timelineMidLabel = result.venueSpec.fixedMode
+      ? 'Fixed Mode'
+      : locale === 'ko'
+        ? '야간 증거금'
+        : 'Overnight margin';
+    const timelineRightLabel = locale === 'ko' ? '월요일 개장' : 'Mon Open';
+    const gapSegmentLabel = locale === 'ko' ? '월요일 갭' : 'Mon gap';
+
+    const optionABig = locale === 'ko' ? `-${reduceStr} 규모` : `-${reduceStr} size`;
+    const optionASmall =
+      locale === 'ko'
+        ? `새로 넣는 돈 $0 · 규모 ${notionalStr} → ${targetNotionalStr}`
+        : `New money: $0 · Size ${notionalStr} → ${targetNotionalStr}`;
+    const optionBBig = `+${addStr}`;
+    const optionBSmall =
+      locale === 'ko'
+        ? `새로 넣는 돈 ${addStr} · 규모 ${notionalStr} 유지`
+        : `New money: ${addStr} · Size stays ${notionalStr}`;
 
     return (
       <div
@@ -134,8 +153,8 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: isPortrait ? '1fr' : '1.05fr 0.95fr',
-            gap: isPortrait ? '36px' : '36px',
+            gridTemplateColumns: isPortrait ? '1fr' : '1.02fr 0.98fr',
+            gap: isPortrait ? '36px' : '32px',
             alignItems: 'stretch',
             margin: isPortrait ? '24px 0' : '12px 0',
           }}
@@ -186,19 +205,22 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  fontFamily: '"JetBrains Mono", monospace',
+                  fontFamily:
+                    locale === 'ko'
+                      ? '"Pretendard Variable", "Pretendard", sans-serif'
+                      : '"JetBrains Mono", monospace',
                   fontSize: isPortrait ? '15px' : '12px',
                   color: '#94A3B8',
                 }}
               >
-                <span>Fri Close</span>
-                <span>Overnight margin</span>
-                <span>Mon Open</span>
+                <span>{timelineLeftLabel}</span>
+                <span>{timelineMidLabel}</span>
+                <span>{timelineRightLabel}</span>
               </div>
               <div
                 style={{
                   display: 'flex',
-                  height: isPortrait ? '44px' : '36px',
+                  height: isPortrait ? '44px' : '38px',
                   borderRadius: '10px',
                   border: '1px solid #2D3546',
                   overflow: 'hidden',
@@ -207,7 +229,7 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
               >
                 <div
                   style={{
-                    width: '16%',
+                    width: '14%',
                     borderRight: '1px solid #2D3546',
                     display: 'flex',
                     alignItems: 'center',
@@ -230,46 +252,60 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    fontFamily: '"JetBrains Mono", monospace',
                     fontSize: isPortrait ? '15px' : '12px',
                     color: '#94A3B8',
                   }}
                 >
-                  {locale === 'ko' ? '주말 휴장 구간' : 'Weekend market close'}
+                  65.5h
                 </div>
                 <div
                   style={{
-                    width: '22%',
+                    width: '30%',
                     borderLeft: '1px solid #2D3546',
                     backgroundColor: theme.darkBadgeBgHex,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    gap: '7px',
+                    padding: '0 8px',
                   }}
                 >
                   <span
                     style={{
-                      width: '10px',
-                      height: '10px',
+                      width: '8px',
+                      height: '8px',
                       borderRadius: '9999px',
                       backgroundColor: theme.darkInkHex,
+                      flexShrink: 0,
                     }}
                   />
+                  <span
+                    style={{
+                      fontSize: isPortrait ? '14px' : '12px',
+                      fontWeight: 600,
+                      color: theme.darkBadgeTextHex,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {gapSegmentLabel}
+                  </span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Panel: Reduce vs Add Margin Labeled Bars */}
+          {/* Right Panel: Equal Neutral Option A / Option B Cards (no comparison bars) */}
           <div
             style={{
               backgroundColor: '#161A22',
               border: '1px solid #262D3B',
               borderRadius: '20px',
-              padding: isPortrait ? '40px' : '28px 32px',
+              padding: isPortrait ? '40px' : '26px 28px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              gap: isPortrait ? '32px' : '22px',
+              gap: isPortrait ? '24px' : '16px',
             }}
           >
             {result.isAlreadySafe ? (
@@ -289,7 +325,7 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
                     fontWeight: 600,
                   }}
                 >
-                  {locale === 'ko' ? '안전 주말 상한 이내' : 'Within weekend cap'}
+                  {locale === 'ko' ? '모델 기준 주말 한도 이내' : 'Within model weekend limit'}
                 </div>
                 <div
                   style={{
@@ -301,121 +337,122 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
                   }}
                 >
                   {locale === 'ko'
-                    ? `${safeLevStr} 상한 이하로 별도 축소가 필요 없습니다.`
-                    : `At or below the ${safeLevStr} weekend cap. No trim needed.`}
+                    ? `모델 기준 주말 한도(${safeLevStr}) 이하로 별도 축소가 필요 없습니다.`
+                    : `At or below the ${safeLevStr} model weekend limit. No trim needed.`}
                 </div>
               </div>
             ) : (
               <>
-                <div
-                  style={{
-                    fontSize: isPortrait ? '22px' : '17px',
-                    fontWeight: 600,
-                    color: '#E2E8F0',
-                    fontVariantNumeric: 'tabular-nums',
-                  }}
-                >
-                  {locale === 'ko'
-                    ? `${safeLevStr} 이하로 낮추는 두 가지 방법`
-                    : `To reach ${safeLevStr} or lower`}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <div
+                    style={{
+                      fontSize: isPortrait ? '22px' : '17px',
+                      fontWeight: 600,
+                      color: '#E2E8F0',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    {locale === 'ko'
+                      ? `${safeLevStr} 이하로 낮추는 두 가지 방법`
+                      : `To reach ${safeLevStr} or lower`}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: isPortrait ? '15px' : '12px',
+                      color: '#94A3B8',
+                      fontWeight: 400,
+                    }}
+                  >
+                    {locale === 'ko'
+                      ? '모델 기준 주말 한도 · 월요일 갭 청산 1% 미만'
+                      : 'Model weekend limit · Monday gap risk under 1%'}
+                  </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: isPortrait ? '28px' : '22px' }}>
-                  {/* Bar 1: Reduce */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: isPortrait ? '18px' : '14px' }}>
+                  {/* Option A */}
+                  <div
+                    style={{
+                      backgroundColor: '#1B202A',
+                      border: '1px solid #2A3140',
+                      borderRadius: '14px',
+                      padding: isPortrait ? '22px 24px' : '16px 20px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '6px',
+                    }}
+                  >
                     <div
                       style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'baseline',
+                        fontSize: isPortrait ? '17px' : '14px',
+                        color: '#CBD5E1',
+                        fontWeight: 600,
                       }}
                     >
-                      <span
-                        style={{
-                          fontSize: isPortrait ? '20px' : '16px',
-                          color: '#CBD5E1',
-                          fontWeight: 500,
-                        }}
-                      >
-                        {locale === 'ko' ? '포지션 축소' : 'Reduce'}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: isPortrait ? '36px' : '28px',
-                          fontWeight: 700,
-                          color: '#F8FAFC',
-                          fontVariantNumeric: 'tabular-nums',
-                        }}
-                      >
-                        {reduceStr}
-                      </span>
+                      {copy.optionALabel}
                     </div>
                     <div
                       style={{
-                        width: '100%',
-                        height: isPortrait ? '16px' : '12px',
-                        borderRadius: '9999px',
-                        backgroundColor: '#232936',
-                        overflow: 'hidden',
+                        fontSize: isPortrait ? '34px' : '26px',
+                        lineHeight: 1.15,
+                        fontWeight: 700,
+                        color: '#F8FAFC',
+                        fontVariantNumeric: 'tabular-nums',
                       }}
                     >
-                      <div
-                        style={{
-                          width: `${barAPct}%`,
-                          height: '100%',
-                          borderRadius: '9999px',
-                          backgroundColor: '#6366F1',
-                        }}
-                      />
+                      {optionABig}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: isPortrait ? '16px' : '13px',
+                        color: '#94A3B8',
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {optionASmall}
                     </div>
                   </div>
 
-                  {/* Bar 2: Add margin */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {/* Option B */}
+                  <div
+                    style={{
+                      backgroundColor: '#1B202A',
+                      border: '1px solid #2A3140',
+                      borderRadius: '14px',
+                      padding: isPortrait ? '22px 24px' : '16px 20px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '6px',
+                    }}
+                  >
                     <div
                       style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'baseline',
+                        fontSize: isPortrait ? '17px' : '14px',
+                        color: '#CBD5E1',
+                        fontWeight: 600,
                       }}
                     >
-                      <span
-                        style={{
-                          fontSize: isPortrait ? '20px' : '16px',
-                          color: '#CBD5E1',
-                          fontWeight: 500,
-                        }}
-                      >
-                        {locale === 'ko' ? '증거금 추가' : 'Add margin'}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: isPortrait ? '36px' : '28px',
-                          fontWeight: 700,
-                          color: '#F8FAFC',
-                          fontVariantNumeric: 'tabular-nums',
-                        }}
-                      >
-                        {addStr}
-                      </span>
+                      {copy.optionBLabel}
                     </div>
                     <div
                       style={{
-                        width: '100%',
-                        height: isPortrait ? '16px' : '12px',
-                        borderRadius: '9999px',
-                        backgroundColor: '#232936',
-                        overflow: 'hidden',
+                        fontSize: isPortrait ? '34px' : '26px',
+                        lineHeight: 1.15,
+                        fontWeight: 700,
+                        color: '#F8FAFC',
+                        fontVariantNumeric: 'tabular-nums',
                       }}
                     >
-                      <div
-                        style={{
-                          width: `${barBPct}%`,
-                          height: '100%',
-                          borderRadius: '9999px',
-                          backgroundColor: '#94A3B8',
-                        }}
-                      />
+                      {optionBBig}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: isPortrait ? '16px' : '13px',
+                        color: '#94A3B8',
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {optionBSmall}
                     </div>
                   </div>
                 </div>
@@ -424,7 +461,7 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
           </div>
         </div>
 
-        {/* Bottom Receipt Hash & Disclaimer */}
+        {/* Bottom Receipt Hash & Disclaimer (localized) */}
         <div
           style={{
             borderTop: '1px dashed #2E3647',
@@ -443,7 +480,9 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
               color: '#CBD5E1',
             }}
           >
-            Preview hash {result.proofHashShort}
+            {locale === 'ko'
+              ? `프리뷰 해시 ${result.proofHashShort}`
+              : `Preview hash ${result.proofHashShort}`}
           </span>
           <span
             style={{
@@ -451,7 +490,9 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
               color: '#94A3B8',
             }}
           >
-            Snapshot {SNAPSHOT_DATE} · Model estimate · Not financial advice
+            {locale === 'ko'
+              ? `${SNAPSHOT_DATE} 스냅샷 · 모델 추정치 · 투자 조언 아님`
+              : `Snapshot ${SNAPSHOT_DATE} · Model estimate · Not financial advice`}
           </span>
         </div>
       </div>

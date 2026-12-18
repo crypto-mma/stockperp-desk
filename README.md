@@ -34,21 +34,23 @@ All venue parameters come from public venue documentation and daily volatility m
   - `k_event`: Regular weekend `1.0`, FOMC/CPI week `1.45`, Earnings or ex-dividend week `1.85`
 - **Student-t (`df = 4`) Gap Liquidation Probability**:
   - `scale = sigma_gap * sqrt(0.5)`
-  - `t = -ln(1 - d_liq_eff) / scale` (returns 100% when `d_liq_eff` is zero or negative)
+  - LONG: `t = -ln(1 - d_liq_eff) / scale` (returns 100% when `d_liq_eff` is zero or negative, 0% when `d_liq_eff` is at least 1)
+  - SHORT: `t = ln(1 + d_liq_eff) / scale` (returns 100% when `d_liq_eff` is zero or negative; no upper cap since rallies can exceed 100%)
   - `CDF_t4(t) = 0.5 + (t / (2 * sqrt(4 + t^2))) * (1 + 2 / (4 + t^2))`
   - `P_gap_liq = clamp(1 - CDF_t4(t), 0, 1)` (values strictly between 0 and 0.05% display as `<0.1%`)
 - **Unified Risk Tier**:
   - **High**: `P_gap_liq` at least 10% OR `L` above overnight max leverage
   - **Caution**: `P_gap_liq` from 2% up to 10% (within overnight max leverage)
   - **Low**: `P_gap_liq` below 2% and within overnight max leverage
-- **Safe Weekend Leverage Cap (`t4(0.99) = 3.747`)**:
-  - `d_target = 1 - exp(-3.747 * scale) + max(0, funding_d)`
+- **Model Weekend Limit (`t4(0.99) = 3.747`)**:
+  - LONG: `d_target = 1 - exp(-3.747 * scale) + max(0, funding_d)`
+  - SHORT: `d_target = exp(3.747 * scale) - 1 + max(0, funding_d)`
   - `L_safe = max(1.0, min(L_night_max, floor_0.1(1 / (d_target * (LONG ? (1 - MM) : (1 + MM)) + MM))))`
   - `delta_Reduce = max(0, Notional - Equity * L_safe)`
   - `delta_Add = max(max(0, Notional / L_safe - Equity), max(0, Notional * IM_night - Equity))`
 - **Preview Proof Receipt Hash**:
-  - Deterministic SHA-256 (`0x` + 64 hex) over `chainId=4663|ticker|venue|direction|capital|leverage|window|vol|pGapLiq|safeLev`.
-  - Off-chain preview hash only. Robinhood Chain 4663 attestation is planned for Stage 1.
+  - Deterministic SHA-256 (`0x` + 64 hex) over `chainId=4663|snapshot=2026-12-18|ticker|venue|direction|capital|leverage|window|vol|pGapLiq|safeLev`.
+  - Off-chain SHA-256 preview hash only. Robinhood Chain 4663 attestation is planned for Stage 1.
 
 ## Local Development
 

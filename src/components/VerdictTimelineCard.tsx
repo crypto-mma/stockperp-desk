@@ -5,7 +5,7 @@ import {
   formatUsdCents,
   getCopy,
 } from '../i18n/copy';
-import { AlertTriangleIcon, ShieldOutlineIcon } from './Icons';
+import { AlertTriangleIcon, CheckCircleIcon } from './Icons';
 
 interface VerdictTimelineCardProps {
   readonly result: CalculatorOutput;
@@ -28,7 +28,7 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
       <div className="space-y-3">
         <div className="flex items-start gap-2.5">
           {result.riskTier === 'low' ? (
-            <ShieldOutlineIcon className={`w-5 h-5 shrink-0 mt-0.5 ${theme.inkClass}`} />
+            <CheckCircleIcon className={`w-5 h-5 shrink-0 mt-0.5 ${theme.inkClass}`} />
           ) : (
             <AlertTriangleIcon className={`w-5 h-5 shrink-0 mt-0.5 ${theme.inkClass}`} />
           )}
@@ -39,7 +39,7 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
             {locale === 'ko' ? (
               <>
                 주말 {result.input.ticker} {dirStr} {levStr}: 월요일 개장 갭 청산 확률{' '}
-                <span className={`${theme.inkClass} font-bold tabular-nums`}>
+                <span className="text-[#191F28] font-bold tabular-nums">
                   {result.pGapLiqFormatted}
                 </span>{' '}
                 <span className={theme.inkClass}>({tierLabel})</span>
@@ -47,7 +47,7 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
             ) : (
               <>
                 {levStr} {result.input.ticker} {dirStr} over the weekend:{' '}
-                <span className={`${theme.inkClass} font-bold tabular-nums`}>
+                <span className="text-[#191F28] font-bold tabular-nums">
                   {result.pGapLiqFormatted}
                 </span>{' '}
                 chance a Monday gap liquidates you{' '}
@@ -68,45 +68,65 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
         )}
       </div>
 
-      {/* Signature Horizontal Weekend Timeline Bar */}
-      <div className="space-y-2">
-        <div className="grid grid-cols-3 gap-1 font-mono text-[10px] sm:text-[11px] leading-4 text-on-surface-variant">
-          <div className="text-left">
-            <div className="whitespace-nowrap">Fri 15:45 ET</div>
-            <div className="font-sans text-[10px] text-outline">
-              {locale === 'ko' ? `마감 · ${copy.timelineLastCallKst}` : 'Last call'}
+      {/* Signature Horizontal Weekend Timeline Bar (boundary-aligned labels) */}
+      <div className="space-y-1.5">
+        <div className="flex items-end justify-between gap-2">
+          {/* Left boundary: Fri 15:45 Last call + Fri 16:00 Close stacked over white/hatched boundary */}
+          <div className="pl-[20px] sm:pl-[56px] min-w-0">
+            <div className="pl-2 border-l border-outline-variant space-y-0.5">
+              <div className="font-mono text-[10px] sm:text-[11px] leading-[14px] text-on-surface-variant whitespace-nowrap">
+                {locale === 'ko' ? (
+                  <>
+                    Fri 15:45 마감 <span className="font-sans text-outline">· 토 05:45 KST</span>
+                  </>
+                ) : (
+                  <>
+                    Fri 15:45 <span className="font-sans text-outline">Last call</span>
+                  </>
+                )}
+              </div>
+              <div className="font-mono text-[10px] sm:text-[11px] leading-[14px] text-on-surface-variant whitespace-nowrap">
+                {locale === 'ko' ? (
+                  <>
+                    Fri 16:00 종가 <span className="font-sans text-outline">· 토 06:00 KST</span>
+                  </>
+                ) : (
+                  <>
+                    Fri 16:00 <span className="font-sans text-outline">Close</span>
+                  </>
+                )}
+              </div>
             </div>
           </div>
-          <div className="text-center">
-            <div className="whitespace-nowrap">Fri 16:00 ET</div>
-            <div className="font-sans text-[10px] text-outline">
-              {locale === 'ko' ? `종가 · ${copy.timelineCloseKst}` : 'Close'}
-            </div>
-          </div>
-          <div className="text-right">
-            <div className="whitespace-nowrap">Mon 09:30 ET</div>
-            <div className="font-sans text-[10px] text-outline">
-              {locale === 'ko' ? `개장 · ${copy.timelineOpenKst}` : 'Open'}
+
+          {/* Right boundary: Mon 09:30 Open aligned to the start boundary of the right gap segment */}
+          <div className="w-[110px] sm:w-[132px] shrink-0">
+            <div className="pl-2 border-l border-outline-variant space-y-0.5">
+              <div className="font-mono text-[10px] sm:text-[11px] leading-[14px] text-on-surface-variant whitespace-nowrap">
+                {locale === 'ko' ? 'Mon 09:30 개장' : 'Mon 09:30 Open'}
+              </div>
+              {locale === 'ko' && (
+                <div className="font-sans text-[10px] leading-[14px] text-outline whitespace-nowrap">
+                  월 23:30 KST
+                </div>
+              )}
             </div>
           </div>
         </div>
 
         <div className="relative flex items-center h-11 rounded-xl border border-outline-variant overflow-hidden bg-surface-container-low">
-          <div className="w-7 sm:w-[14%] shrink-0 h-full bg-surface-container-lowest border-r border-outline-variant flex items-center justify-center">
+          <div className="w-[20px] sm:w-[56px] shrink-0 h-full bg-surface-container-lowest border-r border-outline-variant flex items-center justify-center">
             <span className="w-2 h-2 rounded-full bg-primary-container" />
           </div>
-          <div className="flex-1 min-w-0 h-full hatched-span flex items-center justify-center px-1.5 sm:px-2 text-center">
-            <span className="hidden sm:inline text-[12px] leading-4 font-medium text-on-surface-variant truncate">
+          <div className="flex-1 min-w-0 h-full hatched-span flex items-center justify-center px-2 text-center">
+            <span className="text-[11px] sm:text-[12px] leading-4 font-medium text-on-surface-variant whitespace-nowrap">
               {copy.timelineSpanLabel}
-            </span>
-            <span className="sm:hidden text-[11px] leading-4 font-medium text-on-surface-variant whitespace-nowrap">
-              {locale === 'ko' ? '65.5h 휴장 · 64h 펀딩' : '65.5h close · 64h funding'}
             </span>
           </div>
           <div
-            className={`shrink-0 h-full ${theme.notchBgClass} border-l border-outline-variant flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5`}
+            className={`w-[110px] sm:w-[132px] shrink-0 h-full ${theme.notchBgClass} border-l border-outline-variant flex items-center justify-center gap-1.5 px-2`}
           >
-            <span className={`w-2 h-2 rounded-full ${theme.dotBgClass}`} />
+            <span className={`w-2 h-2 rounded-full shrink-0 ${theme.dotBgClass}`} />
             <span
               id="timeline-risk"
               className={`font-mono text-[11px] leading-4 font-semibold tabular-nums whitespace-nowrap ${theme.badgeTextClass}`}
@@ -117,8 +137,8 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
         </div>
       </div>
 
-      {/* Large Tabular Percentage & Venue Cap / Funding Summary */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-outline-variant">
+      {/* Large Tabular Percentage & Left-Aligned Venue Cap / Funding Summary Below */}
+      <div className="flex flex-col gap-3 pt-3 border-t border-outline-variant">
         <div className="flex items-center gap-3">
           <span
             id="risk-pct-large"
@@ -134,13 +154,13 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
           </span>
         </div>
 
-        <div className="space-y-1 text-left sm:text-right">
-          {/* Overnight Max Leverage Line */}
+        <div className="space-y-1 text-left">
+          {/* Exchange Limit Line */}
           <p id="max-lev-line" className="text-[14px] leading-5 text-on-surface">
             {result.venueSpec.fixedMode ? (
               locale === 'ko' ? (
                 <>
-                  최대 레버리지:{' '}
+                  Variational 한도:{' '}
                   <span className="font-semibold tabular-nums">
                     {formatLeverage(result.venueSpec.maxLevRegular)} Fixed Mode
                   </span>{' '}
@@ -148,16 +168,16 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
                 </>
               ) : (
                 <>
-                  Max leverage:{' '}
+                  Variational limit:{' '}
                   <span className="font-semibold tabular-nums">
                     {formatLeverage(result.venueSpec.maxLevRegular)} Fixed Mode
                   </span>{' '}
-                  (no overnight cap change)
+                  (no overnight reduction)
                 </>
               )
             ) : locale === 'ko' ? (
               <>
-                야간 최대 레버리지:{' '}
+                Arcus 야간 한도:{' '}
                 <span className="font-semibold tabular-nums">
                   {formatLeverage(result.venueSpec.maxLevRegular)} →{' '}
                   {formatLeverage(result.venueSpec.maxLevNight)}
@@ -165,15 +185,15 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
                 .{' '}
                 {result.exceedsOvernightCap ? (
                   <span className="text-high-ink font-semibold">
-                    현재 {levStr}가 야간 상한을 초과합니다.
+                    현재 {levStr}가 야간 한도를 초과합니다.
                   </span>
                 ) : (
-                  <>현재 {levStr}는 상한 이내입니다.</>
+                  <>현재 {levStr}는 한도 이내입니다.</>
                 )}
               </>
             ) : (
               <>
-                Overnight max leverage:{' '}
+                Arcus overnight limit:{' '}
                 <span className="font-semibold tabular-nums">
                   {formatLeverage(result.venueSpec.maxLevRegular)} to{' '}
                   {formatLeverage(result.venueSpec.maxLevNight)}
@@ -181,7 +201,7 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
                 .{' '}
                 {result.exceedsOvernightCap ? (
                   <span className="text-high-ink font-semibold">
-                    Your {levStr} exceeds the overnight cap.
+                    Your {levStr} exceeds the overnight limit.
                   </span>
                 ) : (
                   <>Your {levStr} stays within it.</>

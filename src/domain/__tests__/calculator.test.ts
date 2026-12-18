@@ -3,6 +3,7 @@ import {
   calculateWeekendRisk,
   cdfStudentT4,
   classifyRiskTier,
+  computeGapLiqProbability,
   computeLiquidationDrop,
   computeSigmaGap,
   formatGapProbability,
@@ -10,10 +11,11 @@ import {
 import {
   DEFAULT_INPUT,
   MARKETS,
+  SNAPSHOT_DATE,
   isVenueSupported,
   normalizeInput,
 } from '../markets';
-import { sha256Hex } from '../sha256';
+import { buildProofPayload, sha256Hex } from '../sha256';
 
 describe('SHA-256 deterministic proof hash', () => {
   it('matches official NIST FIPS 180-4 test vectors', () => {
@@ -33,7 +35,17 @@ describe('SHA-256 deterministic proof hash', () => {
     expect(a.proofHash).toMatch(/^0x[0-9a-f]{64}$/);
     expect(a.proofHash).toBe(b.proofHash);
     expect(a.proofHash).not.toBe(c.proofHash);
-    expect(a.proofPayload).toContain('chainId=4663|NVDA|Arcus|LONG|1000|10|regular|normal|');
+    expect(a.proofPayload).toContain(
+      `chainId=4663|snapshot=${SNAPSHOT_DATE}|NVDA|Arcus|LONG|1000|10|regular|normal|`,
+    );
+  });
+
+  it('binds SNAPSHOT_DATE into proof payload and hash', () => {
+    const payloadA = buildProofPayload(DEFAULT_INPUT, 0.033, 7.7, '2026-12-18');
+    const payloadB = buildProofPayload(DEFAULT_INPUT, 0.033, 7.7, '2026-12-19');
+    expect(payloadA).toContain('snapshot=2026-12-18');
+    expect(payloadB).toContain('snapshot=2026-12-19');
+    expect(sha256Hex(payloadA)).not.toBe(sha256Hex(payloadB));
   });
 });
 
@@ -118,7 +130,49 @@ describe('Fable 5.2 core math', () => {
     expect(shortRes.fundingCostUsd).toBeCloseTo(-longRes.fundingCostUsd, 6);
     expect(shortRes.fundingD).toBeLessThan(0);
     expect(shortRes.dLiqEff).toBeGreaterThan(shortRes.dLiq);
-    expect(shortRes.dTarget).toBeCloseTo(1 - Math.exp(-3.747 * shortRes.scale), 8);
+    expect(shortRes.dTarget).toBeCloseTo(Math.exp(3.747 * shortRes.scale) - 1, 8);
+  });
+
+  it('computes SOXL Variational 5x SHORT (Regular / Normal) with upward log barrier and asymmetric dTarget', () => {
+    const res = calculateWeekendRisk({
+      ticker: 'SOXL',
+      venue: 'Variational',
+      direction: 'SHORT',
+      capital: 1000,
+      leverage: 5,
+      window: 'regular',
+      vol: 'normal',
+    });
+
+    expect(res.pGapLiq).toBeCloseTo(0.0909, 3);
+    expect(res.pGapLiqFormatted).toBe('9.1%');
+    expect(res.riskTier).toBe('caution');
+    // Raw safe leverage ~2.08x floors to 2.0x so gap risk stays under 1%
+    const rawSafe = 1 / (res.dTarget * (1 + res.venueSpec.mm) + res.venueSpec.mm);
+    expect(rawSafe).toBeCloseTo(2.083, 2);
+    expect(res.safeLeverage).toBe(2.0);
+  });
+
+  it('does not zero out SHORT liquidation probability at 1x or dLiqEff >= 1 (SOXL High vol / Earnings)', () => {
+    const res = calculateWeekendRisk({
+      ticker: 'SOXL',
+      venue: 'Variational',
+      direction: 'SHORT',
+      capital: 1000,
+      leverage: 1,
+      window: 'earnings',
+      vol: 'high',
+    });
+
+    expect(res.pGapLiq).toBeCloseTo(0.0565, 3);
+    expect(res.pGapLiqFormatted).toBe('5.6%');
+    expect(res.pGapLiq).toBeGreaterThan(0);
+
+    // Direct dLiqEff >= 1 check: SHORT remains > 0 while LONG clamps to 0
+    const shortOver100 = computeGapLiqProbability(1.25, res.sigmaGap, 'SHORT');
+    const longOver100 = computeGapLiqProbability(1.25, res.sigmaGap, 'LONG');
+    expect(shortOver100.pGapLiq).toBeGreaterThan(0.03);
+    expect(longOver100.pGapLiq).toBe(0);
   });
 
   it('enforces unified single risk tier rules including overnight leverage cap override', () => {

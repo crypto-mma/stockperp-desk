@@ -6,7 +6,7 @@ import {
   formatUsdWhole,
   getCopy,
 } from '../i18n/copy';
-import { ChevronDownIcon, ShieldOutlineIcon } from './Icons';
+import { CheckCircleIcon, ChevronDownIcon } from './Icons';
 
 interface DeriskCardProps {
   readonly result: CalculatorOutput;
@@ -21,12 +21,8 @@ export function DeriskCard({ result, locale }: DeriskCardProps) {
   const safeLevStr = formatLeverage(result.safeLeverage);
   const reduceStr = formatUsdWhole(result.deltaReduceUsd);
   const addStr = formatUsdWhole(result.deltaAddUsd);
-  const reducePctStr = `${Math.round(result.deltaReducePct)}%`;
   const notionalStr = formatUsdWhole(result.notional);
-
-  const maxBar = Math.max(result.deltaReduceUsd, result.deltaAddUsd, 1);
-  const barAPct = Math.max(8, Math.round((result.deltaReduceUsd / maxBar) * 100));
-  const barBPct = Math.max(8, Math.round((result.deltaAddUsd / maxBar) * 100));
+  const targetNotionalStr = formatUsdWhole(Math.max(0, result.notional - result.deltaReduceUsd));
 
   const imRegularPct = `${(result.venueSpec.imRegular * 100).toFixed(1)}%`;
   const imNightPct = `${(result.venueSpec.imNight * 100).toFixed(1)}%`;
@@ -35,6 +31,8 @@ export function DeriskCard({ result, locale }: DeriskCardProps) {
   const sigmaGapPct = `${(result.sigmaGap * 100).toFixed(2)}%`;
   const dLiqPct = `${(result.dLiq * 100).toFixed(2)}%`;
   const dLiqEffPct = `${(result.dLiqEff * 100).toFixed(2)}%`;
+  const proxyDetail =
+    locale === 'ko' ? result.market.proxyNoteKo : result.market.proxyNoteEn;
 
   return (
     <div className="bg-surface-container-lowest border border-outline-variant rounded-[20px] p-5 sm:p-6 space-y-5">
@@ -43,92 +41,61 @@ export function DeriskCard({ result, locale }: DeriskCardProps) {
           data-testid="already-safe-banner"
           className="flex items-center gap-2.5 rounded-xl bg-low-bg px-4 py-3 text-low-badge-ink"
         >
-          <ShieldOutlineIcon className="w-5 h-5 shrink-0 text-low-ink" />
+          <CheckCircleIcon className="w-5 h-5 shrink-0 text-low-ink" />
           <p className="text-[14px] sm:text-[15px] leading-5 font-semibold">
             {locale === 'ko'
-              ? `현재 ${levStr} 포지션은 이미 안전 주말 레버리지 상한(${safeLevStr}) 이하입니다.`
-              : `Your ${levStr} position is already at or below the ${safeLevStr} weekend cap.`}
+              ? `현재 ${levStr} 포지션은 모델 기준 주말 한도(${safeLevStr}) 이하입니다.`
+              : `Your ${levStr} position is already at or below the ${safeLevStr} model weekend limit.`}
           </p>
         </div>
       ) : (
         <>
-          <h2 className="text-[17px] sm:text-[18px] leading-[25px] sm:leading-[26px] font-semibold text-on-surface">
-            {locale === 'ko'
-              ? `금요일 15:45 ET (토 05:45 KST) 전 ${safeLevStr} 이하로 낮추는 두 가지 방법`
-              : `Two ways to reach ${safeLevStr} or lower before Friday 15:45 ET`}
-          </h2>
+          <div className="space-y-1.5">
+            <h2 className="text-[17px] sm:text-[18px] leading-[25px] sm:leading-[26px] font-semibold text-on-surface">
+              {locale === 'ko'
+                ? `금요일 15:45 ET (토 05:45 KST) 전 ${safeLevStr} 이하로 낮추는 두 가지 방법`
+                : `Two ways to reach ${safeLevStr} or lower before Friday 15:45 ET`}
+            </h2>
+            <p className="text-[13px] leading-5 text-on-surface-variant">
+              {copy.modelLimitExplain}
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Option A */}
-            <div className="border border-outline-variant rounded-xl p-4 bg-surface-container-lowest space-y-2">
-              <div className="text-[14px] leading-5 font-semibold text-primary-container">
+            {/* Option A (neutral styling, identical to Option B) */}
+            <div className="border border-outline-variant rounded-xl p-4 bg-surface-container-lowest space-y-1.5">
+              <div className="text-[14px] leading-5 font-semibold text-on-surface-variant">
                 {copy.optionALabel}
               </div>
               <div
                 id="option-a-val"
-                className="text-[28px] leading-9 font-bold tracking-[-0.015em] text-on-surface tabular-nums"
+                className="text-[26px] leading-8 font-bold tracking-[-0.015em] text-on-surface tabular-nums"
               >
-                {reduceStr}
+                {locale === 'ko' ? `-${reduceStr} 규모` : `-${reduceStr} size`}
               </div>
-              <div>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[12px] leading-4 font-medium tabular-nums">
-                  {locale === 'ko'
-                    ? `명목 규모 ${reducePctStr} 축소`
-                    : `Trim notional by ${reducePctStr}`}
-                </span>
-              </div>
+              <p className="text-[12px] leading-[18px] text-on-surface-variant tabular-nums">
+                {locale === 'ko'
+                  ? `새로 넣는 돈 $0 · 규모 ${notionalStr} → ${targetNotionalStr}`
+                  : `New money: $0 · Size ${notionalStr} → ${targetNotionalStr}`}
+              </p>
             </div>
 
-            {/* Option B */}
-            <div className="border border-outline-variant rounded-xl p-4 bg-surface-container-lowest space-y-2">
+            {/* Option B (neutral styling, identical to Option A) */}
+            <div className="border border-outline-variant rounded-xl p-4 bg-surface-container-lowest space-y-1.5">
               <div className="text-[14px] leading-5 font-semibold text-on-surface-variant">
                 {copy.optionBLabel}
               </div>
               <div
                 id="option-b-val"
-                className="text-[28px] leading-9 font-bold tracking-[-0.015em] text-on-surface tabular-nums"
+                className="text-[26px] leading-8 font-bold tracking-[-0.015em] text-on-surface tabular-nums"
               >
-                {addStr}
+                +{addStr}
               </div>
-              <div>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[12px] leading-4 font-medium tabular-nums">
-                  {locale === 'ko'
-                    ? `명목 ${notionalStr} 유지`
-                    : `Keep full ${notionalStr} size`}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Two-bar horizontal length comparison chart */}
-          <div className="space-y-2.5 pt-1">
-            <div className="space-y-1">
-              <div className="flex justify-between text-[12px] leading-4 font-medium text-on-surface-variant">
-                <span>{copy.optionABarLabel}</span>
-                <span id="bar-a-label" className="tabular-nums text-on-surface font-semibold">
-                  {reduceStr}
-                </span>
-              </div>
-              <div className="w-full h-2.5 bg-surface-container rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-primary-container rounded-full transition-all duration-200"
-                  style={{ width: `${barAPct}%` }}
-                />
-              </div>
-            </div>
-            <div className="space-y-1">
-              <div className="flex justify-between text-[12px] leading-4 font-medium text-on-surface-variant">
-                <span>{copy.optionBBarLabel}</span>
-                <span id="bar-b-label" className="tabular-nums text-on-surface font-semibold">
-                  {addStr}
-                </span>
-              </div>
-              <div className="w-full h-2.5 bg-surface-container rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-outline rounded-full transition-all duration-200"
-                  style={{ width: `${barBPct}%` }}
-                />
-              </div>
+              <p className="text-[12px] leading-[18px] text-on-surface-variant tabular-nums">
+                {locale === 'ko'
+                  ? `새로 넣는 돈 ${addStr} · 규모 ${notionalStr} 유지`
+                  : `New money: ${addStr} · Size stays ${notionalStr}`}
+              </p>
             </div>
           </div>
         </>
@@ -162,14 +129,15 @@ export function DeriskCard({ result, locale }: DeriskCardProps) {
                   실적·배당락 1.85x 중 현재 {result.kEvent}x)를 곱해 유효 갭 표준편차 {sigmaGapPct}
                   를 산출합니다.
                 </p>
+                {proxyDetail && <p>변동성 추정 근거: {proxyDetail}.</p>}
                 <p>
                   {result.venueSpec.fixedMode
                     ? `Variational Fixed Mode 기준 IM ${imRegularPct}, MM ${mmPct} 및 ${WEEKEND_FUNDING_HOURS}h 펀딩(${result.venueSpec.fundingAprDisplay})을 반영해 청산 거리 ${dLiqPct}에서 유효 거리 ${dLiqEffPct}를 계산합니다.`
                     : `Arcus 야간 증거금 점프(IM ${imRegularPct} → ${imNightPct}, MM ${mmPct})와 ${WEEKEND_FUNDING_HOURS}h 펀딩(${result.venueSpec.fundingAprDisplay})을 반영해 청산 거리 ${dLiqPct}에서 유효 거리 ${dLiqEffPct}를 계산합니다.`}
                 </p>
                 <p>
-                  안전 주말 레버리지 상한({safeLevStr})은 갭 청산확률 1.0% 미만과 야간 최대
-                  레버리지 상한을 동시에 충족하는 최대 배수입니다.
+                  모델 기준 주말 한도({safeLevStr})는 갭 청산확률 1.0% 미만과 거래소 레버리지
+                  한도를 동시에 충족하는 최대 배수입니다.
                 </p>
               </>
             ) : (
@@ -180,14 +148,15 @@ export function DeriskCard({ result, locale }: DeriskCardProps) {
                   multipliers (Regular 1.0x, FOMC/CPI 1.45x, Earnings or ex-dividend 1.85x; active{' '}
                   {result.kEvent}x) to yield a weekend gap sigma of {sigmaGapPct}.
                 </p>
+                {proxyDetail && <p>Volatility estimate basis: {proxyDetail}.</p>}
                 <p>
                   {result.venueSpec.fixedMode
                     ? `Variational Fixed Mode applies IM ${imRegularPct} and MM ${mmPct} with ${WEEKEND_FUNDING_HOURS}h funding (${result.venueSpec.fundingAprDisplay}), adjusting liquidation distance from ${dLiqPct} to ${dLiqEffPct}.`
                     : `Arcus overnight margin shifts IM ${imRegularPct} to ${imNightPct} (MM ${mmPct}) with ${WEEKEND_FUNDING_HOURS}h funding (${result.venueSpec.fundingAprDisplay}), adjusting liquidation distance from ${dLiqPct} to ${dLiqEffPct}.`}
                 </p>
                 <p>
-                  The safe weekend cap ({safeLevStr}) is the highest leverage that keeps gap
-                  liquidation probability under 1.0% while staying within the overnight margin cap.
+                  The model weekend limit ({safeLevStr}) is the highest leverage that keeps gap
+                  liquidation probability under 1.0% while staying within the venue leverage limit.
                 </p>
               </>
             )}

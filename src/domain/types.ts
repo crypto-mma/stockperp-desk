@@ -30,6 +30,8 @@ export interface MarketSpec {
   readonly name: string;
   readonly volNormal: number;
   readonly volHigh: number;
+  readonly proxyInputNoteEn?: string;
+  readonly proxyInputNoteKo?: string;
   readonly proxyNoteEn?: string;
   readonly proxyNoteKo?: string;
   readonly corporateAction: CorporateActionSnapshot;

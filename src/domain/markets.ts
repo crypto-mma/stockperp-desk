@@ -150,6 +150,8 @@ export const MARKETS: Record<Ticker, MarketSpec> = {
     name: 'Direxion Semi 3x',
     volNormal: 1.74,
     volHigh: 3.17,
+    proxyInputNoteEn: 'SOXL risk uses an estimate',
+    proxyInputNoteKo: 'SOXL 위험도는 추정 변동성을 사용합니다',
     proxyNoteEn: '3-stock 3x upper-bound vol proxy (174% / 317%)',
     proxyNoteKo: '3종목 3배 상한 변동성 프록시 (174% / 317%)',
     corporateAction: DEFAULT_CORPORATE_ACTION,

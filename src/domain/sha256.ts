@@ -1,4 +1,4 @@
-import { CHAIN_ID } from './markets';
+import { CHAIN_ID, SNAPSHOT_DATE } from './markets';
 import type { CalculatorInput } from './types';
 
 const K = new Uint32Array([
@@ -98,12 +98,13 @@ export function buildProofPayload(
   input: CalculatorInput,
   pGapLiq: number,
   safeLev: number,
+  snapshotDate: string = SNAPSHOT_DATE,
 ): string {
   const cap = Number(input.capital.toFixed(2));
   const lev = Number(input.leverage.toFixed(2));
   const prob = pGapLiq.toFixed(6);
   const safe = safeLev.toFixed(1);
-  return `chainId=${CHAIN_ID}|${input.ticker}|${input.venue}|${input.direction}|${cap}|${lev}|${input.window}|${input.vol}|${prob}|${safe}`;
+  return `chainId=${CHAIN_ID}|snapshot=${snapshotDate}|${input.ticker}|${input.venue}|${input.direction}|${cap}|${lev}|${input.window}|${input.vol}|${prob}|${safe}`;
 }
 
 export function shortenHash(fullHash: string): string {

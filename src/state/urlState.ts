@@ -34,7 +34,10 @@ export function parseUrlState(search: string): AppUrlState {
   const direction: Direction = rawDir === 'SHORT' ? 'SHORT' : 'LONG';
 
   const rawCap = Number(params.get('cap'));
-  const capital = Number.isFinite(rawCap) && rawCap >= 100 ? rawCap : DEFAULT_INPUT.capital;
+  const capital =
+    Number.isFinite(rawCap) && rawCap >= 100
+      ? Math.min(10_000_000, Math.round(rawCap))
+      : DEFAULT_INPUT.capital;
 
   const rawLev = Number(params.get('lev'));
   const leverage = Number.isFinite(rawLev) && rawLev >= 1 ? rawLev : DEFAULT_INPUT.leverage;

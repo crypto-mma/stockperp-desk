@@ -58,19 +58,30 @@ export function ProofReceiptCard({ result, locale }: ProofReceiptCardProps) {
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
             <ClockIcon className="w-[18px] h-[18px] text-on-surface-variant shrink-0" />
-            <span className="text-[14px] leading-5 text-on-surface">{copy.reduceOnlyRow}</span>
+            <span className="text-[14px] leading-5 text-on-surface whitespace-nowrap">
+              {copy.reduceOnlyRow}
+            </span>
           </div>
-          <div className="text-right shrink-0">
-            <div className="font-mono text-[13px] leading-[18px] font-medium text-on-surface tabular-nums">
-              {ca.reduceOnlyWindowEt}
+          {result.venueSpec.fixedMode ? (
+            <span
+              data-testid="reduce-only-value"
+              className="text-[12px] sm:text-[13px] leading-[18px] font-medium text-on-surface-variant text-right min-w-0"
+            >
+              {copy.reduceOnlyNoneFixedMode}
+            </span>
+          ) : (
+            <div data-testid="reduce-only-value" className="text-right shrink-0">
+              <div className="font-mono text-[13px] leading-[18px] font-medium text-on-surface tabular-nums">
+                {ca.reduceOnlyWindowEt}
+              </div>
+              {locale === 'ko' && (
+                <div className="text-[11px] leading-4 text-outline">{ca.reduceOnlyWindowKst}</div>
+              )}
             </div>
-            {locale === 'ko' && (
-              <div className="text-[11px] leading-4 text-outline">{ca.reduceOnlyWindowKst}</div>
-            )}
-          </div>
+          )}
         </div>
       </div>
 
