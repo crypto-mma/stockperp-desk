@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { SNAPSHOT_DATE } from '../domain/markets';
 import type { CalculatorOutput, Locale } from '../domain/types';
 import { getCopy } from '../i18n/copy';
-import { CalendarIcon, ClockIcon, CopyIcon, LayersIcon } from './Icons';
+import { CalendarIcon, ClockIcon, CopyIcon } from './Icons';
 
 interface ProofReceiptCardProps {
   readonly result: CalculatorOutput;
@@ -36,26 +36,12 @@ export function ProofReceiptCard({ result, locale }: ProofReceiptCardProps) {
         </h3>
       </div>
 
-      {/* 3 Corporate Action Rows (neutral icons, no green checkmarks) */}
       <div className="space-y-3 py-1">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <CalendarIcon className="w-[18px] h-[18px] text-primary-container shrink-0" />
-            <span className="text-[14px] leading-5 text-on-surface">{copy.dividendRow}</span>
-          </div>
-          <span className="text-[12px] leading-4 font-medium text-on-surface-variant shrink-0">
-            {copy.clearInSnapshot}
-          </span>
-        </div>
-
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <LayersIcon className="w-[18px] h-[18px] text-primary-container shrink-0" />
-            <span className="text-[14px] leading-5 text-on-surface">{copy.splitRow}</span>
-          </div>
-          <span className="text-[12px] leading-4 font-medium text-on-surface-variant shrink-0">
-            {copy.clearInSnapshot}
-          </span>
+        <div className="flex items-start gap-2.5">
+          <CalendarIcon className="w-[18px] h-[18px] text-primary-container shrink-0 mt-px" />
+          <p data-testid="corporate-action-notice" className="text-[14px] leading-5 text-on-surface">
+            {copy.corporateActionNotice}
+          </p>
         </div>
 
         <div className="flex items-start sm:items-center justify-between gap-3">

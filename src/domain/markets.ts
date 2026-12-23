@@ -26,8 +26,6 @@ export const EVENT_MULTIPLIERS: Record<WeekendWindow, number> = {
 };
 
 const DEFAULT_CORPORATE_ACTION = {
-  dividendExDateClear: true,
-  stockSplitClear: true,
   reduceOnlyWindowEt: '15:30 to 20:05 ET',
   reduceOnlyWindowKst: '익일 05:30~10:05 KST',
 } as const;

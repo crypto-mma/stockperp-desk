@@ -257,7 +257,7 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
                     color: '#94A3B8',
                   }}
                 >
-                  65.5h
+                  {copy.timelineSpanLabel}
                 </div>
                 <div
                   style={{
@@ -337,8 +337,8 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
                   }}
                 >
                   {locale === 'ko'
-                    ? `모델 기준 주말 한도(${safeLevStr}) 이하로 별도 축소가 필요 없습니다.`
-                    : `At or below the ${safeLevStr} model weekend limit. No trim needed.`}
+                    ? `모델 기준 주말 한도(${safeLevStr}) 이하입니다.`
+                    : `At or below the ${safeLevStr} model weekend limit.`}
                 </div>
               </div>
             ) : (
@@ -491,8 +491,8 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
             }}
           >
             {locale === 'ko'
-              ? `${SNAPSHOT_DATE} 스냅샷 · 모델 추정치 · 투자 조언 아님`
-              : `Snapshot ${SNAPSHOT_DATE} · Model estimate · Not financial advice`}
+              ? `${SNAPSHOT_DATE} 스냅샷 · 고정 예시 펀딩 금리 · 휴일 미반영 · 모델 추정치 · 투자 조언 아님`
+              : `Snapshot ${SNAPSHOT_DATE} · Fixed example funding rate · Holidays not included · Model estimate · Not financial advice`}
           </span>
         </div>
       </div>

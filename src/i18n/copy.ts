@@ -16,17 +16,16 @@ export interface CopyBundle {
   readonly dirLabels: Record<Direction, string>;
   readonly variationalFixedWarning: string;
   readonly timelineSpanLabel: string;
+  readonly timelineHolidayNote: string;
   readonly timelineGapSuffix: string;
   readonly modelLimitExplain: string;
   readonly optionALabel: string;
   readonly optionBLabel: string;
   readonly howCalculated: string;
   readonly rwaHeaderPrefix: string;
-  readonly dividendRow: string;
-  readonly splitRow: string;
+  readonly corporateActionNotice: string;
   readonly reduceOnlyRow: string;
   readonly reduceOnlyNoneFixedMode: string;
-  readonly clearInSnapshot: string;
   readonly previewPill: string;
   readonly copyLabel: string;
   readonly copiedLabel: string;
@@ -45,7 +44,7 @@ const EN_COPY: CopyBundle = {
   noWalletPill: 'No wallet needed',
   openSourcePill: 'Open source',
   subtitle:
-    'Check weekend gap liquidation risk and corporate-action checks for stock perpetuals in 3 seconds',
+    'Estimate weekend gap liquidation risk for stock perpetuals in 3 seconds',
   assetLabel: 'Asset',
   venueLabel: 'Venue',
   directionLabel: 'Direction',
@@ -68,19 +67,20 @@ const EN_COPY: CopyBundle = {
   },
   variationalFixedWarning:
     'Fixed Mode: a stop order cannot protect you from a Monday opening gap.',
-  timelineSpanLabel: 'Weekend · 65.5h',
+  timelineSpanLabel: 'Normal weekend · 65.5h',
+  timelineHolidayNote:
+    'Normal weekends only. Market holidays and early closes are not included, so these results do not cover the Christmas weekend (Dec 24 to 28, 2026, closed 92.5h) or the New Year weekend (Jan 1, 2027 is a holiday).',
   timelineGapSuffix: 'gap',
   modelLimitExplain:
     'Model weekend limit: the leverage where Monday gap risk drops to Low (under 1%).',
   optionALabel: 'Option A · Reduce position',
   optionBLabel: 'Option B · Add margin',
   howCalculated: "How it's calculated",
-  rwaHeaderPrefix: 'Corporate action check',
-  dividendRow: 'Dividend ex-date',
-  splitRow: 'Stock split',
+  rwaHeaderPrefix: 'Venue rules',
+  corporateActionNotice:
+    'Dividends and stock splits are not checked here. Look up the dates yourself before you hold over a weekend.',
   reduceOnlyRow: 'Reduce-only window',
   reduceOnlyNoneFixedMode: 'No reduce-only shift (24/7 Fixed Mode)',
-  clearInSnapshot: 'Clear in snapshot',
   previewPill: 'Preview',
   copyLabel: 'Copy',
   copiedLabel: 'Copied',
@@ -99,7 +99,7 @@ const EN_COPY: CopyBundle = {
 const KO_COPY: CopyBundle = {
   noWalletPill: '지갑 연결 불필요',
   openSourcePill: '오픈소스',
-  subtitle: '주식 퍼프 주말 갭 청산 위험과 기업행위 체크를 3초 만에 확인하세요',
+  subtitle: '주식 퍼프 주말 갭 청산 위험을 3초 만에 추정해 보세요',
   assetLabel: '종목',
   venueLabel: '거래소',
   directionLabel: '포지션 방향',
@@ -122,19 +122,20 @@ const KO_COPY: CopyBundle = {
   },
   variationalFixedWarning:
     'Fixed Mode: 손절 주문은 월요일 개장 갭에서 포지션을 보호할 수 없습니다.',
-  timelineSpanLabel: '주말 휴장 · 65.5h',
+  timelineSpanLabel: '일반 주말 · 65.5h',
+  timelineHolidayNote:
+    '일반 주말만 계산합니다. 미국 증시 휴일과 조기 폐장은 반영하지 않으므로, 이 결과는 크리스마스 연휴(2026년 12월 24~28일, 92.5시간 휴장)와 새해 연휴(2027년 1월 1일 휴장)에는 맞지 않습니다.',
   timelineGapSuffix: '갭',
   modelLimitExplain:
     '모델 기준 주말 한도: 월요일 개장 갭 청산 확률이 낮음(1% 미만)으로 떨어지는 레버리지',
   optionALabel: '방법 A · 포지션 줄이기',
   optionBLabel: '방법 B · 증거금 추가',
   howCalculated: '계산 방법',
-  rwaHeaderPrefix: '기업행위 체크',
-  dividendRow: '배당락일',
-  splitRow: '주식 분할',
+  rwaHeaderPrefix: '거래소 규칙',
+  corporateActionNotice:
+    '배당과 주식 분할은 여기서 확인하지 않습니다. 주말 동안 보유하기 전에 일정을 직접 확인하세요.',
   reduceOnlyRow: '축소 주문만 가능한 구간',
   reduceOnlyNoneFixedMode: '축소 전용 구간 없음 (24/7 Fixed Mode)',
-  clearInSnapshot: '스냅샷 기준 없음',
   previewPill: 'Preview',
   copyLabel: '복사',
   copiedLabel: '복사됨',

@@ -1,6 +1,12 @@
 # StockPerp Desk
 
-Weekend gap liquidation risk calculator, RWA corporate-action check receipt, and dark PNG share card exporter for 24/7 stock perpetuals targeting **Robinhood Chain (Chain ID 4663)**, **Arcus**, and **Variational**.
+Weekend gap liquidation risk calculator and dark PNG share card exporter for 24/7 stock perpetuals on **Arcus** and **Variational**.
+
+**What it does not do:**
+
+- It covers normal weekends only (Friday 16:00 ET to Monday 09:30 ET). Market holidays and early closes are not included. For example, NYSE closes at 13:00 ET on Thursday 2026-12-24 and reopens on Monday 2026-12-28 at 09:30 ET, which is 92.5 hours, and Friday 2027-01-01 is also a holiday. Results do not cover those weekends. See the [NYSE calendar](https://www.nyse.com/markets/hours-calendars).
+- It does not check dividends or stock splits. Look up the dates yourself.
+- Funding rates are fixed example numbers saved on 2026-12-18, not live rates. Live rates can be very different: on 2026-12-23 the Arcus rate for `NVDA` and `AVGO` was about 4.73% a year, against the 42% and 71.6% used here.
 
 - **Live App:** https://crypto-mma.github.io/stockperp-desk/
 - **Repository:** https://github.com/crypto-mma/stockperp-desk
@@ -15,16 +21,16 @@ Weekend gap liquidation risk calculator, RWA corporate-action check receipt, and
 | Target Ecosystem | Robinhood Chain (4663, planned) / Arbitrum Open House | Canonical Chain 4663 receipt payload + Stage 1 Stylus roadmap |
 | Covered Venues & Assets | Arcus (`NVDA`, `MU`, `AVGO`, `QQQ`) & Variational (`NVDA`, `MU`, `AVGO`, `SOXL`) | Public venue docs snapshot (`2026-12-18 KST`) in `src/domain/markets.ts` |
 | Risk Engine | Fable 5.2 Student-t (`nu=4`) fat-tailed gap model + 64h carry | Closed-form math in `src/domain/calculator.ts` |
-| Receipt Integrity | Deterministic SHA-256 preview hash (`0x` + 64 hex) | Pure TypeScript implementation in `src/domain/sha256.ts` |
+| Preview Hash | Deterministic SHA-256 preview hash (`0x` + 64 hex) | Pure TypeScript implementation in `src/domain/sha256.ts` |
 | Privacy & Security | Zero wallet connection, zero external CDN requests | Bundled Pretendard Variable + JetBrains Mono + inline SVGs |
 | UX & Accessibility | Bilingual EN/KO with KST sub-labels, URL query sync, 16:9 & 4:5 PNG cards | `src/i18n/copy.ts`, `src/state/urlState.ts`, `src/components/ShareCard.tsx` |
 | Automated Tests | `vitest run`: 24/24 PASS (0 skipped), TypeScript strict build 0 errors | `src/domain/__tests__/calculator.test.ts`, `urlAndTheme.test.ts` |
 
 ---
 
-## Problem Statement: 65.5h Weekend Closure vs. 24/7 Stock Perpetuals
+## Problem Statement: Normal 65.5h Weekend Closure vs. 24/7 Stock Perpetuals
 
-Traditional US equity exchanges close from **Friday 16:00 ET to Monday 09:30 ET (65.5 hours)**, while tokenized equity perpetuals remain open around the clock. Traders holding leveraged single-stock perpetuals over the weekend face two distinct structural liquidation traps:
+In a week with no market holiday, US equity exchanges close from **Friday 16:00 ET to Monday 09:30 ET (65.5 hours)**, while tokenized equity perpetuals remain open around the clock. Traders holding leveraged single-stock perpetuals over the weekend face two distinct structural liquidation traps:
 
 1. **Arcus Overnight Initial Margin Jump:** Before US market close (Friday 15:30 to 20:05 ET reduce-only window), Arcus steps up initial margin requirements by 50%, compressing maximum leverage overnight:
    - `NVDA`: `20x -> 13.3x` (IM `5.0% -> 7.5%`, MM `3.33%`)
@@ -32,7 +38,7 @@ Traditional US equity exchanges close from **Friday 16:00 ET to Monday 09:30 ET 
    - `QQQ`: `25x -> 16.7x` (IM `4.0% -> 6.0%`, MM `2.67%`)
 2. **Variational 24/7 Fixed Mode Opening Gap Risk:** Variational keeps leverage constant at `20x Fixed Mode` (IM `5.0%`, MM `2.50%`) with no overnight leverage reduction. However, stop orders cannot fill inside a weekend gap; a sudden Monday 09:30 ET equity print can jump straight past liquidation thresholds, especially on high-volatility assets such as `SOXL`.
 
-Standard DeFi liquidation calculators assume Gaussian 24/7 crypto volatility and ignore equity closure gaps, overnight IM jumps, and weekend funding carry. StockPerp Desk turns those rules into a 3-second pre-weekend risk check with neutral de-risking math and a reproducible snapshot hash.
+Standard DeFi liquidation calculators assume Gaussian 24/7 crypto volatility and ignore equity closure gaps, overnight IM jumps, and weekend funding carry. StockPerp Desk turns those rules into a 3-second risk estimate for a normal weekend with neutral de-risking math and a reproducible snapshot hash.
 
 ---
 
@@ -99,9 +105,9 @@ Because formatting is canonicalized in `src/domain/sha256.ts`, any independent v
 
 ## Market Parameter Source Table (Snapshot 2026-12-18 KST)
 
-All venue parameters come from public venue documentation and daily volatility estimates snapshotted on `2026-12-18 KST`.
+Margin and leverage limits come from public venue documentation, and volatility figures are estimates, both saved on `2026-12-18 KST`. Funding rates are fixed examples saved on the same date. They are not updated and can be far from the live rate.
 
-| Ticker | Arcus IM (Regular / Night) | Arcus MM | Arcus Max Lev (Regular / Night) | Arcus Funding APR | Variational MM | Variational Max Lev | Variational Funding APR | Annualized Vol (Normal / High) | Notes |
+| Ticker | Arcus IM (Regular / Night) | Arcus MM | Arcus Max Lev (Regular / Night) | Arcus Funding APR (fixed example) | Variational MM | Variational Max Lev | Variational Funding APR (fixed example) | Annualized Vol (Normal / High) | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | `NVDA` | 5.0% / 7.5% | 3.33% | 20x / 13.3x | 35% to 49% (mid 42%) | 2.50% | 20x Fixed Mode | 20.2% | 48% / 115% | Supported on Arcus & Variational |
 | `MU` | 10.0% / 15.0% | 6.67% | 10x / 6.67x | ~30% | 2.50% | 20x Fixed Mode | 0% | 83% / 121% | Supported on Arcus & Variational |
@@ -113,7 +119,7 @@ All venue parameters come from public venue documentation and daily volatility e
 
 ## Stage 1 Roadmap (Robinhood Chain 4663 + Arbitrum Stylus)
 
-Stage 0 ships the deterministic client-side risk model, venue parameter matrix, corporate-action receipt UX, and shareable PNG cards with zero external runtime dependencies. Stage 1 extends the exact canonical receipt schema onto Arbitrum Orbit / Robinhood Chain infrastructure:
+Stage 0 ships the deterministic client-side risk model, venue parameter matrix, and shareable PNG cards with zero external runtime dependencies. Stage 1 would extend the exact canonical receipt schema onto Arbitrum Orbit / Robinhood Chain infrastructure:
 
 1. **Robinhood Chain (4663) Lightweight Attestation Contract:**
    - Minimal Solidity registry contract accepting canonical `bytes32` risk-check receipt hashes, parameter snapshot version, and timestamp so vaults, frontends, or risk keepers can anchor pre-weekend risk disclosures on Chain 4663 with minimal calldata.
@@ -131,7 +137,9 @@ Stage 0 ships the deterministic client-side risk model, venue parameter matrix, 
 To give grant judges an accurate picture of what exists today versus what is planned:
 
 - **Off-chain preview hash only:** Stage 0 computes deterministic SHA-256 hashes locally in the browser. No smart contracts are deployed yet, and no transactions are broadcast to Robinhood Chain 4663 or Arbitrum.
-- **Public documentation snapshot (`2026-12-18 KST`):** Margin schedules, funding rates, and corporate-action statuses reflect a static public-docs snapshot rather than live venue APIs or oracle feeds.
+- **Public documentation snapshot (`2026-12-18 KST`):** Margin schedules and funding rates are static numbers, not live venue APIs or oracle feeds.
+- **No corporate-action check:** Dividends and stock splits are not checked.
+- **Normal weekends only:** Market holidays and early closes are not included.
 - **SOXL volatility proxy:** `SOXL` volatility (`174%` normal / `317%` high) uses an explicit 3-stock 3x upper-bound proxy and is labeled as an estimate in the UI.
 - **No wallet connection or trade execution:** StockPerp Desk is strictly a read-only risk calculation and disclosure tool. It never requests private keys, signatures, or wallet connections.
 - **Model assumptions:** Student-t (`nu=4`) captures fat tails better than Normal models, but actual equity gaps around unexpected geopolitical shocks or unscheduled halts can still exceed parametric tail estimates.
@@ -150,7 +158,7 @@ npm run preview # Serves production build locally
 
 ## Disclaimer
 
-Snapshot 2026-12-18 KST. Public venue docs. Model estimate only. Not financial advice.
+Snapshot 2026-12-18 KST. Fixed example funding rates. Normal weekends only. Model estimate only. Not financial advice.
 
 ## License
 

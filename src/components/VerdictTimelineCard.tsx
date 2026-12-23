@@ -1,3 +1,4 @@
+import { SNAPSHOT_DATE } from '../domain/markets';
 import { getTierLabel, getUnifiedTierTheme } from '../domain/tierTheme';
 import type { CalculatorOutput, Locale } from '../domain/types';
 import {
@@ -22,6 +23,8 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
   const fundingAbs = formatUsdCents(result.fundingCostUsd);
   const carryPctAbs = `${(Math.abs(result.carryPctOfMargin) * 100).toFixed(1)}%`;
 
+  const exampleApr = `${Number((result.venueSpec.fundingApr * 100).toFixed(2))}%`;
+
   return (
     <div className="bg-surface-container-lowest border border-outline-variant rounded-[20px] p-5 sm:p-6 space-y-5">
       {/* Unified Verdict Headline */}
@@ -38,7 +41,7 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
           >
             {locale === 'ko' ? (
               <>
-                주말 {result.input.ticker} {dirStr} {levStr}: 월요일 개장 갭 청산 확률{' '}
+                일반 주말(65.5h) {result.input.ticker} {dirStr} {levStr}: 월요일 개장 갭 청산 확률{' '}
                 <span className="text-[#191F28] font-bold tabular-nums">
                   {result.pGapLiqFormatted}
                 </span>{' '}
@@ -46,7 +49,7 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
               </>
             ) : (
               <>
-                {levStr} {result.input.ticker} {dirStr} over the weekend:{' '}
+                {levStr} {result.input.ticker} {dirStr} over a normal 65.5h weekend:{' '}
                 <span className="text-[#191F28] font-bold tabular-nums">
                   {result.pGapLiqFormatted}
                 </span>{' '}
@@ -135,6 +138,13 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
             </span>
           </div>
         </div>
+
+        <p
+          data-testid="holiday-note"
+          className="pt-1 text-[13px] leading-[18px] text-on-surface-variant"
+        >
+          {copy.timelineHolidayNote}
+        </p>
       </div>
 
       {/* Large Tabular Percentage & Left-Aligned Venue Cap / Funding Summary Below */}
@@ -215,44 +225,50 @@ export function VerdictTimelineCard({ result, locale }: VerdictTimelineCardProps
             {result.fundingCostUsd === 0 ? (
               locale === 'ko' ? (
                 <>
-                  주말 펀딩 비용 (64h):{' '}
-                  <span className="text-on-surface font-semibold tabular-nums">$0.00</span> (스냅샷
-                  0% APR)
+                  펀딩 비용 예시 (64h):{' '}
+                  <span className="text-on-surface font-semibold tabular-nums">$0.00</span>
                 </>
               ) : (
                 <>
-                  Weekend funding cost (64h):{' '}
-                  <span className="text-on-surface font-semibold tabular-nums">$0.00</span> (0% APR
-                  snapshot)
+                  Example funding cost (64h):{' '}
+                  <span className="text-on-surface font-semibold tabular-nums">$0.00</span>
                 </>
               )
             ) : result.fundingCostUsd < 0 ? (
               locale === 'ko' ? (
                 <>
-                  주말 펀딩 수취 (64h): 약{' '}
+                  펀딩 수취 예시 (64h): 약{' '}
                   <span className="text-on-surface font-semibold tabular-nums">+{fundingAbs}</span>{' '}
                   (증거금 대비 <span className="tabular-nums">{carryPctAbs}</span>)
                 </>
               ) : (
                 <>
-                  Weekend funding credit (64h): about{' '}
+                  Example funding credit (64h): about{' '}
                   <span className="text-on-surface font-semibold tabular-nums">+{fundingAbs}</span>{' '}
                   (<span className="tabular-nums">{carryPctAbs}</span> of margin)
                 </>
               )
             ) : locale === 'ko' ? (
               <>
-                주말 펀딩 비용 (64h): 약{' '}
+                펀딩 비용 예시 (64h): 약{' '}
                 <span className="text-on-surface font-semibold tabular-nums">{fundingAbs}</span>{' '}
                 (증거금 대비 <span className="tabular-nums">{carryPctAbs}</span>)
               </>
             ) : (
               <>
-                Weekend funding cost (64h): about{' '}
+                Example funding cost (64h): about{' '}
                 <span className="text-on-surface font-semibold tabular-nums">{fundingAbs}</span> (
                 <span className="tabular-nums">{carryPctAbs}</span> of margin)
               </>
             )}
+          </p>
+          <p
+            data-testid="funding-example-note"
+            className="text-[13px] leading-[18px] text-on-surface-variant"
+          >
+            {locale === 'ko'
+              ? `${SNAPSHOT_DATE}에 저장한 고정 예시 금리 연 ${exampleApr}로 계산하며, 위 위험 결과에도 같은 금리를 씁니다. 실시간 금리는 크게 다를 수 있으니 ${result.input.venue}에서 확인하세요.`
+              : `Uses a fixed example rate of ${exampleApr} a year, saved on ${SNAPSHOT_DATE}. The risk result above uses it too. The live rate can be very different, so check it on ${result.input.venue}.`}
           </p>
         </div>
       </div>

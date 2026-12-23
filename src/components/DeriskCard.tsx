@@ -53,8 +53,8 @@ export function DeriskCard({ result, locale }: DeriskCardProps) {
           <div className="space-y-1.5">
             <h2 className="text-[17px] sm:text-[18px] leading-[25px] sm:leading-[26px] font-semibold text-on-surface">
               {locale === 'ko'
-                ? `금요일 15:45 ET (토 05:45 KST) 전 ${safeLevStr} 이하로 낮추는 두 가지 방법`
-                : `Two ways to reach ${safeLevStr} or lower before Friday 15:45 ET`}
+                ? `일반 주말 전에 ${safeLevStr} 이하로 낮추는 두 가지 방법`
+                : `Two ways to reach ${safeLevStr} or lower before a normal weekend`}
             </h2>
             <p className="text-[13px] leading-5 text-on-surface-variant">
               {copy.modelLimitExplain}
@@ -132,8 +132,8 @@ export function DeriskCard({ result, locale }: DeriskCardProps) {
                 {proxyDetail && <p>변동성 추정 근거: {proxyDetail}.</p>}
                 <p>
                   {result.venueSpec.fixedMode
-                    ? `Variational Fixed Mode 기준 IM ${imRegularPct}, MM ${mmPct} 및 ${WEEKEND_FUNDING_HOURS}h 펀딩(${result.venueSpec.fundingAprDisplay})을 반영해 청산 거리 ${dLiqPct}에서 유효 거리 ${dLiqEffPct}를 계산합니다.`
-                    : `Arcus 야간 증거금 점프(IM ${imRegularPct} → ${imNightPct}, MM ${mmPct})와 ${WEEKEND_FUNDING_HOURS}h 펀딩(${result.venueSpec.fundingAprDisplay})을 반영해 청산 거리 ${dLiqPct}에서 유효 거리 ${dLiqEffPct}를 계산합니다.`}
+                    ? `Variational Fixed Mode 기준 IM ${imRegularPct}, MM ${mmPct} 및 ${WEEKEND_FUNDING_HOURS}h 펀딩(고정 예시 금리 연 ${result.venueSpec.fundingAprDisplay})을 반영해 청산 거리 ${dLiqPct}에서 유효 거리 ${dLiqEffPct}를 계산합니다.`
+                    : `Arcus 야간 증거금 점프(IM ${imRegularPct} → ${imNightPct}, MM ${mmPct})와 ${WEEKEND_FUNDING_HOURS}h 펀딩(고정 예시 금리 연 ${result.venueSpec.fundingAprDisplay})을 반영해 청산 거리 ${dLiqPct}에서 유효 거리 ${dLiqEffPct}를 계산합니다.`}
                 </p>
                 <p>
                   모델 기준 주말 한도({safeLevStr})는 갭 청산확률 1.0% 미만과 거래소 레버리지
@@ -151,8 +151,8 @@ export function DeriskCard({ result, locale }: DeriskCardProps) {
                 {proxyDetail && <p>Volatility estimate basis: {proxyDetail}.</p>}
                 <p>
                   {result.venueSpec.fixedMode
-                    ? `Variational Fixed Mode applies IM ${imRegularPct} and MM ${mmPct} with ${WEEKEND_FUNDING_HOURS}h funding (${result.venueSpec.fundingAprDisplay}), adjusting liquidation distance from ${dLiqPct} to ${dLiqEffPct}.`
-                    : `Arcus overnight margin shifts IM ${imRegularPct} to ${imNightPct} (MM ${mmPct}) with ${WEEKEND_FUNDING_HOURS}h funding (${result.venueSpec.fundingAprDisplay}), adjusting liquidation distance from ${dLiqPct} to ${dLiqEffPct}.`}
+                    ? `Variational Fixed Mode applies IM ${imRegularPct} and MM ${mmPct} with ${WEEKEND_FUNDING_HOURS}h funding (fixed example rate, ${result.venueSpec.fundingAprDisplay} a year), adjusting liquidation distance from ${dLiqPct} to ${dLiqEffPct}.`
+                    : `Arcus overnight margin shifts IM ${imRegularPct} to ${imNightPct} (MM ${mmPct}) with ${WEEKEND_FUNDING_HOURS}h funding (fixed example rate, ${result.venueSpec.fundingAprDisplay} a year), adjusting liquidation distance from ${dLiqPct} to ${dLiqEffPct}.`}
                 </p>
                 <p>
                   The model weekend limit ({safeLevStr}) is the highest leverage that keeps gap

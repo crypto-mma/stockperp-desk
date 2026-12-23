@@ -19,8 +19,6 @@ export interface VenueMarketSpec {
 }
 
 export interface CorporateActionSnapshot {
-  readonly dividendExDateClear: boolean;
-  readonly stockSplitClear: boolean;
   readonly reduceOnlyWindowEt: string;
   readonly reduceOnlyWindowKst: string;
 }
