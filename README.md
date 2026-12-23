@@ -15,10 +15,9 @@ Weekend gap liquidation risk calculator and dark PNG share card exporter for 24/
 
 ## Grant Judge Evidence Summary
 
-| Dimension | Current Stage 0 Status | Evidence / Reference |
+| Dimension | Current Status | Evidence / Reference |
 |---|---|---|
 | Live Deployment | Static SPA on GitHub Pages (zero backend) | https://crypto-mma.github.io/stockperp-desk/ |
-| Target Ecosystem | Robinhood Chain (4663, planned) / Arbitrum Open House | Canonical Chain 4663 receipt payload + Stage 1 Stylus roadmap |
 | Covered Venues & Assets | Arcus (`NVDA`, `MU`, `AVGO`, `QQQ`) & Variational (`NVDA`, `MU`, `AVGO`, `SOXL`) | Public venue docs snapshot (`2026-12-18 KST`) in `src/domain/markets.ts` |
 | Risk Engine | Fable 5.2 Student-t (`nu=4`) fat-tailed gap model + 64h carry | Closed-form math in `src/domain/calculator.ts` |
 | Preview Hash | Deterministic SHA-256 preview hash (`0x` + 64 hex) | Pure TypeScript implementation in `src/domain/sha256.ts` |
@@ -93,7 +92,7 @@ Equity opening gaps exhibit heavy tails that Normal distributions severely under
 
 ### 4. Deterministic Snapshot-Bound Off-Chain Preview Hash
 
-Every calculation produces a reproducible SHA-256 preview receipt (`0x` + 64 lowercase hex characters) bound to Chain ID `4663` and the parameter snapshot date (`2026-12-18`):
+Every calculation produces a reproducible SHA-256 preview receipt (`0x` + 64 lowercase hex characters) that includes the parameter snapshot date (`2026-12-18`). The `chainId=4663` field is only a fixed label in the text; nothing is written to a blockchain:
 
 ```text
 chainId=4663|snapshot=2026-12-18|ticker|venue|direction|capital|leverage|window|vol|pGapLiq|safeLev
@@ -117,26 +116,11 @@ Margin and leverage limits come from public venue documentation, and volatility 
 
 ---
 
-## Stage 1 Roadmap (Robinhood Chain 4663 + Arbitrum Stylus)
+## Honest Scope & Limitations
 
-Stage 0 ships the deterministic client-side risk model, venue parameter matrix, and shareable PNG cards with zero external runtime dependencies. Stage 1 would extend the exact canonical receipt schema onto Arbitrum Orbit / Robinhood Chain infrastructure:
+What the app does and does not do:
 
-1. **Robinhood Chain (4663) Lightweight Attestation Contract:**
-   - Minimal Solidity registry contract accepting canonical `bytes32` risk-check receipt hashes, parameter snapshot version, and timestamp so vaults, frontends, or risk keepers can anchor pre-weekend risk disclosures on Chain 4663 with minimal calldata.
-   - Backward-compatible with Stage 0 canonical payload formatting (`chainId=4663|snapshot=...|...`).
-2. **Arbitrum Stylus (Rust) Corporate-Action & Gap Risk Oracle Verifier:**
-   - Port the closed-form Student-t (`nu=4`) tail check and log-barrier math from `src/domain/calculator.ts` into fixed-point Rust compiled to WASM via Arbitrum Stylus for cheap, deterministic execution.
-   - Add signed corporate-action feed verification (dividend ex-dates, stock splits, symbol halts, and reduce-only windows) so RWA perpetual protocols and risk managers can enforce pre-weekend guardrails directly against live calendar events.
-3. **Live Venue & Volatility Feed Adapters:**
-   - Replace static snapshot JSON with signed, timestamped parameter feeds for funding APR, margin tiers, and realized/implied volatility regimes while keeping deterministic replayability.
-
----
-
-## Honest Scope & Limitations (Stage 0)
-
-To give grant judges an accurate picture of what exists today versus what is planned:
-
-- **Off-chain preview hash only:** Stage 0 computes deterministic SHA-256 hashes locally in the browser. No smart contracts are deployed yet, and no transactions are broadcast to Robinhood Chain 4663 or Arbitrum.
+- **Off-chain preview hash only:** The app computes deterministic SHA-256 hashes locally in the browser. There are no smart contracts, and no transactions are sent.
 - **Public documentation snapshot (`2026-12-18 KST`):** Margin schedules and funding rates are static numbers, not live venue APIs or oracle feeds.
 - **No corporate-action check:** Dividends and stock splits are not checked.
 - **Normal weekends only:** Market holidays and early closes are not included.

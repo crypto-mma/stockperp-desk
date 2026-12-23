@@ -84,14 +84,14 @@ const EN_COPY: CopyBundle = {
   previewPill: 'Preview',
   copyLabel: 'Copy',
   copiedLabel: 'Copied',
-  rwaFootnote: 'Off-chain SHA-256 preview hash. Robinhood Chain 4663 attestation is planned.',
+  rwaFootnote: 'Off-chain SHA-256 preview hash.',
   downloadCard: 'Download result card (PNG)',
   downloadingCard: 'Generating PNG...',
   copyShareLink: 'Copy share link',
   linkCopied: 'Link copied',
   disclaimer:
     'Snapshot 2026-12-18 KST · Public venue docs · Model estimate · Not financial advice',
-  footerTag: 'StockPerp Desk · Robinhood Chain 4663 (planned)',
+  footerTag: 'StockPerp Desk',
   footerLive: 'Live App',
   footerGithub: 'GitHub (MIT)',
 };
@@ -139,14 +139,14 @@ const KO_COPY: CopyBundle = {
   previewPill: 'Preview',
   copyLabel: '복사',
   copiedLabel: '복사됨',
-  rwaFootnote: '오프체인 SHA-256 프리뷰 해시입니다. Robinhood Chain 4663 증명은 추후 예정입니다.',
+  rwaFootnote: '오프체인 SHA-256 프리뷰 해시입니다.',
   downloadCard: '결과 카드 다운로드 (PNG)',
   downloadingCard: 'PNG 생성 중...',
   copyShareLink: '공유 링크 복사',
   linkCopied: '링크 복사됨',
   disclaimer:
     '2026-12-18 KST 스냅샷 · 공개 거래소 문서 기준 · 모델 추정치 · 투자 조언 아님',
-  footerTag: 'StockPerp Desk · Robinhood Chain 4663 (예정)',
+  footerTag: 'StockPerp Desk',
   footerLive: '라이브 앱',
   footerGithub: 'GitHub (MIT)',
 };
